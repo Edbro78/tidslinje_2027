@@ -1,0 +1,9 @@
+{
+  "name": "planleggingstidslinje",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktiv planleggingstidslinje for rådgiver og klient",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  }
+}

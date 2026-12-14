@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planleggingstidslinje</title>
+
+  <!-- 1. Designsystemet (farger, skrift, komponenter) + egne stiler -->
+  <link rel="stylesheet" href="ds/spwm/styles.css">
+  <link rel="stylesheet" href="app.css">
+
+  <!-- 2. React 18 (designsystemets komponenter bruker den globale React) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+
+  <!-- 3. PowerPoint-eksport -->
+  <script src="https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <!-- 4. Designsystemets komponenter (Button, Badge, Icon) -->
+  <script src="ds/spwm/components/bundle.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- 5. Appen: mal, motor som tegner malen, og logikken -->
+  <script src="template.js"></script>
+  <script src="dc-runtime.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
