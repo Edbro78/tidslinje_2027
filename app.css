@@ -6,7 +6,14 @@ button{font-family:inherit}
 button:focus-visible,a:focus-visible{outline:2px solid var(--blue-main);outline-offset:2px}
 .sp-in{font:inherit;font-size:1rem;color:var(--sp-navy);background:var(--white);border:1px solid var(--gray-300);border-radius:var(--radius-md);padding:0.75rem 0.875rem;width:100%;user-select:text;-webkit-user-select:text}
 .sp-in:focus{outline:none;border-color:var(--blue-main);box-shadow:0 0 0 3px var(--ring)}
+.sp-kicker{font-size:0.6875rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray-400);line-height:1}
+.sp-in.sp-client{flex:1 1 10rem;width:auto;min-width:8rem;margin:0;padding:0 0.125rem 0.15rem;border:none;border-bottom:1px solid transparent;border-radius:0;background:transparent;box-shadow:none;font-family:var(--font-display);font-size:1.375rem;font-weight:500;line-height:1.15;letter-spacing:-0.01em;color:var(--sp-navy);transition:border-color 160ms ease}
+.sp-in.sp-client::placeholder{color:var(--gray-400);font-weight:400;letter-spacing:0}
+.sp-in.sp-client:hover{border-bottom-color:var(--gray-200)}
+.sp-in.sp-client:focus{outline:none;border-color:transparent;border-bottom-color:var(--sp-navy);box-shadow:none}
+.sp-client-name{margin:0;font-family:var(--font-display);font-size:1.375rem;font-weight:500;line-height:1.15;letter-spacing:-0.01em;color:var(--sp-navy)}
 .sp-ib:hover{background:var(--gray-50)!important}
+.sp-screen.sp-capture .sp-chrome{visibility:hidden}
 .sp-lib:hover{border-color:var(--blue-300)!important}
 .sp-card:hover{box-shadow:var(--shadow-md)!important;border-color:var(--blue-300)!important}
 .sp-mi:hover{background:var(--blue-50)!important}

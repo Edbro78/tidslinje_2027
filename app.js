@@ -16,7 +16,7 @@ const BASE = [
   { id: 't-arbeid', title: 'Arbeidsmøte', cat: 'moter', icon: 'group' },
   { id: 't-signering', title: 'Signeringsmøte', cat: 'moter', icon: 'pen' },
   { id: 't-pensjon', title: 'Møte med pensjon', cat: 'moter', icon: 'time-five' },
-  { id: 't-innskudd', title: 'Innskudd', cat: 'okonomi', icon: 'wallet' },
+  { id: 't-innskudd', title: 'Innskudd', cat: 'okonomi', icon: 'sp-mark' },
   { id: 't-regnskap', title: 'Regnskap', cat: 'okonomi', icon: 'receipt' },
   { id: 't-invest', title: 'Investeringsavdelingen', cat: 'okonomi', icon: 'line-chart' },
   { id: 't-portal', title: 'Klientportal', cat: 'okonomi', icon: 'laptop' },
@@ -24,9 +24,9 @@ const BASE = [
   { id: 't-skatt', title: 'Skattemelding', cat: 'okonomi', icon: 'calculator' },
   { id: 't-arsregnskap', title: 'Årsregnskap', cat: 'okonomi', icon: 'book-open' },
   { id: 't-statsbudsjett', title: 'Statsbudsjett', cat: 'okonomi', icon: 'buildings' },
-  { id: 't-uttak', title: 'Uttak', cat: 'okonomi', icon: 'money-withdraw' },
-  { id: 't-rebalansering', title: 'Rebalansering', cat: 'okonomi', icon: 'transfer-alt' },
-  { id: 't-gradvis', title: 'Gradvis implementering', cat: 'okonomi', icon: 'trending-up' },
+  { id: 't-uttak', title: 'Uttak', cat: 'okonomi', icon: 'sp-mark' },
+  { id: 't-rebalansering', title: 'Rebalansering', cat: 'okonomi', icon: 'sp-mark' },
+  { id: 't-gradvis', title: 'Gradvis implementering', cat: 'okonomi', icon: 'sp-mark' },
   { id: 't-kalibrering', title: 'Kalibrering av porteføljen', cat: 'okonomi', icon: 'slider-alt' },
   { id: 't-utbytte', title: 'Utbytte', cat: 'okonomi', icon: 'coin-stack' },
   { id: 't-sikkerhet', title: 'Sikkerhetsledelse', cat: 'risiko', icon: 'shield-quarter' },
@@ -45,6 +45,9 @@ const ICONS = [
 ];
 const OWNERS = [['radgiver','Rådgiver'],['klient','Klient'],['tredjepart','Tredjepart']];
 const OWNER_LABEL = { radgiver: 'Rådgiver', klient: 'Klient', tredjepart: 'Tredjepart' };
+const MARK_TYPES = { 't-innskudd': 1, 't-uttak': 1, 't-rebalansering': 1, 't-gradvis': 1 };
+const MARK_TITLES = { 'Innskudd': 1, 'Uttak': 1, 'Rebalansering': 1, 'Gradvis implementering': 1 };
+function useMark(icon, typeId, title) { return icon === 'sp-mark' || !!MARK_TYPES[typeId] || !!MARK_TITLES[title]; }
 function pad2(n) { return String(n).padStart(2, '0'); }
 function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function parseIso(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
@@ -84,9 +87,9 @@ class Component extends DCLogic {
     let data = { client: '', period: { y: now.getFullYear(), m: now.getMonth(), n: 12, custom: false }, events: [], customTypes: [] };
     try { const raw = window.localStorage.getItem(STORE); if (raw) data = this.sanitize(JSON.parse(raw), data); } catch (e) {}
     this.past = []; this.future = []; this.drag = null; this.raf = 0; this.suppress = false;
-    this.state = Object.assign({}, data, { tlW: 1000, rem: 16, tlFit: 0, drag: null, libOpen: true, libCat: 'moter', tlSize: (() => { try { const v = window.localStorage.getItem('sp-tidslinje-hoyde'); return ['ppt', 'middels', 'hoy', 'ekstra'].includes(v) ? v : 'ppt'; } catch (e) { return 'middels'; } })(), toolsOpen: (() => { try { return window.localStorage.getItem('sp-verktoy') !== 'skjult'; } catch (e) { return true; } })(), sizesOpen: (() => { try { return window.localStorage.getItem('sp-hoydevalg') === 'vist'; } catch (e) { return false; } })(), statsOpen: (() => { try { return window.localStorage.getItem('sp-nokkeltall') !== 'skjult'; } catch (e) { return true; } })(), present: false, edit: null, nt: null, menu: false, customOpen: false, cf: '', ct: '', toast: '', savedAt: '', justPlaced: '', hist: 0 });
+    this.state = Object.assign({}, data, { tlW: 1000, rem: 16, tlFit: 0, drag: null, libCat: 'moter', cardSize: (() => { try { const v = window.localStorage.getItem('sp-tidslinje-kort'); return ['liten', 'medium', 'stor'].includes(v) ? v : 'liten'; } catch (e) { return 'liten'; } })(), tlSize: (() => { try { const v = window.localStorage.getItem('sp-tidslinje-hoyde'); return ['ppt', 'middels', 'hoy', 'ekstra'].includes(v) ? v : 'ppt'; } catch (e) { return 'middels'; } })(), chromeOpen: (() => { try { return window.localStorage.getItem('sp-panel') !== 'skjult'; } catch (e) { return true; } })(), statsOpen: (() => { try { return window.localStorage.getItem('sp-nokkeltall') !== 'skjult'; } catch (e) { return true; } })(), capturing: false, present: false, edit: null, nt: null, menu: false, customOpen: false, cf: '', ct: '', toast: '', savedAt: '', justPlaced: '', hist: 0 });
     const b = (n) => { this[n] = this[n].bind(this); };
-    ['onMove','onUp','onCancel','onFs','measure','onKey','undo','redo','save','toggleMenu','printPlan','exportJson','pickImport','onFile','enterPresent','exitPresent','toggleCustom','applyCustom','closePops','prevMonth','nextMonth','toToday','toggleLib','openNew','closeNew','saveNew','closeEdit','saveEdit','deleteEdit','resetLift','exportPptx','exportIcs'].forEach(b);
+    ['onMove','onUp','onCancel','onFs','measure','onKey','undo','redo','save','toggleMenu','printPlan','exportJson','pickImport','onFile','enterPresent','exitPresent','toggleCustom','applyCustom','closePops','prevMonth','nextMonth','toToday','toggleChrome','openNew','closeNew','saveNew','closeEdit','saveEdit','deleteEdit','resetLift','exportPptx','exportIcs'].forEach(b);
     this.setRoot = (el) => { this.rootEl = el; };
     this.setFile = (el) => { this.fileEl = el; };
     this.setLib = (el) => { this.libEl = el; };
@@ -220,12 +223,14 @@ class Component extends DCLogic {
   hit(d) {
     const inside = (r) => r && d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom;
     const lr = this.libEl && this.libEl.getBoundingClientRect();
+    const box = this.scrollEl && this.scrollEl.closest('[data-tl-box]');
     const sr = this.scrollEl && this.scrollEl.getBoundingClientRect();
+    const tr = (box && box.getBoundingClientRect()) || sr;
     if (d.kind === 'move' && inside(lr)) return { over: 'library', slot: null };
-    if (inside(sr)) {
-      const slot = this.slotAt(d.x - d.offX - sr.left);
+    if (inside(tr)) {
+      const slot = this.slotAt(d.x - d.offX - (sr ? sr.left : tr.left));
       if (this.areaEl) {
-        const ar = this.areaEl.getBoundingClientRect(), rem = this.state.rem || 16, cardH = 3.25 * rem, padB = 0.75 * rem;
+        const ar = this.areaEl.getBoundingClientRect(), rem = this.state.rem || 16, cardH = 3.25 * rem * this.cardScale(), padB = 0.75 * rem;
         let px = ar.bottom - padB - (d.y - d.offY + cardH);
         // Magnetisk mot jevne rader, slik at stablede bokser står pent over hverandre
         const step = cardH + 0.375 * rem, L = Math.max(0, Math.round(px / step));
@@ -363,12 +368,11 @@ class Component extends DCLogic {
   }
   toggleMenu() { this.setState({ menu: !this.state.menu, customOpen: false }); }
   closePops() { this.setState({ menu: false, customOpen: false }); }
-  toggleTools() { const v = !this.state.toolsOpen; this.setState({ toolsOpen: v, menu: false }); try { window.localStorage.setItem('sp-verktoy', v ? 'vist' : 'skjult'); } catch (e) {} }
-  toggleSizes() { const v = !this.state.sizesOpen; this.setState({ sizesOpen: v }); try { window.localStorage.setItem('sp-hoydevalg', v ? 'vist' : 'skjult'); } catch (e) {} }
+  toggleChrome() { const v = !this.state.chromeOpen; this.setState({ chromeOpen: v, menu: false, customOpen: false }); try { window.localStorage.setItem('sp-panel', v ? 'vist' : 'skjult'); } catch (e) {} setTimeout(this.measure, 60); }
   toggleStats() { const v = !this.state.statsOpen; this.setState({ statsOpen: v }); try { window.localStorage.setItem('sp-nokkeltall', v ? 'vist' : 'skjult'); } catch (e) {} setTimeout(this.measure, 60); }
   setSize(k) { this.setState({ tlSize: k }); try { window.localStorage.setItem('sp-tidslinje-hoyde', k); } catch (e) {} setTimeout(this.measure, 260); }
-  toggleLib() { this.setState({ libOpen: !this.state.libOpen }); }
-
+  cardScale() { return this.state.cardSize === 'stor' ? 1.44 : this.state.cardSize === 'medium' ? 1.2 : 1; }
+  setCardSize(k) { if (!['liten', 'medium', 'stor'].includes(k)) return; this.setState({ cardSize: k }); try { window.localStorage.setItem('sp-tidslinje-kort', k); } catch (e) {} }
   save() { const ok = this.persist(true); this.toastMsg(ok ? 'Planen er lagret i nettleseren' : 'Lagring i nettleseren er ikke tilgjengelig her. Bruk Eksporter.'); }
   printPlan() {
     this.setState({ menu: false });
@@ -418,10 +422,38 @@ class Component extends DCLogic {
     } catch (e) { this.setState({ menu: false }); this.toastMsg('Eksport er ikke tilgjengelig i denne visningen'); }
   }
   exportPptx() {
-    this.setState({ menu: false });
-    if (typeof PptxGenJS === 'undefined') { this.toastMsg('PowerPoint-eksport er ikke tilgjengelig i denne visningen'); return; }
+    if (typeof PptxGenJS === 'undefined') { this.setState({ menu: false }); this.toastMsg('PowerPoint-eksport er ikke tilgjengelig i denne visningen'); return; }
+    const chrome = this.state.chromeOpen;
+    this.setState({ menu: false, customOpen: false, edit: null, nt: null, chromeOpen: false, capturing: true, toast: '' });
+    setTimeout(() => {
+      this.capturePage().then((shot) => this.finishPptx(chrome, shot)).catch(() => this.finishPptx(chrome, null));
+    }, 280);
+  }
+  finishPptx(chrome, shot) {
+    this.setState({ chromeOpen: chrome, capturing: false });
     this.toastMsg('Lager PowerPoint …');
-    this.pptxAssets().catch(() => ({})).then((A) => this.buildPptx(A || {}));
+    this.pptxAssets().catch(() => ({})).then((A) => { try { this.buildPptx(A || {}, shot); } catch (e) { this.toastMsg('PowerPoint-eksporten feilet. Prøv igjen.'); } });
+  }
+  loadShotLib() {
+    if (window.html2canvas) return Promise.resolve(window.html2canvas);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js';
+      s.onload = () => (window.html2canvas ? resolve(window.html2canvas) : reject(new Error('lib')));
+      s.onerror = () => reject(new Error('lib'));
+      document.head.appendChild(s);
+    });
+  }
+  async capturePage() {
+    const html2canvas = await this.loadShotLib();
+    const el = this.rootEl;
+    if (!el) return null;
+    for (let i = 0; i < 10 && el.offsetWidth < 1400; i++) await new Promise((r) => setTimeout(r, 40));
+    await new Promise((r) => setTimeout(r, 160));
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (w < 40 || h < 40) return null;
+    const canvas = await html2canvas(el, { backgroundColor: '#F9FAFB', scale: 2, useCORS: true, windowWidth: w, windowHeight: h, width: w, height: h });
+    return { data: canvas.toDataURL('image/png'), x: 0, y: 0, w: 13.333, h: 7.5 };
   }
   async rasterIcon(name) {
     const i = document.createElement('i'); i.className = 'bx bx-' + name;
@@ -455,7 +487,7 @@ class Component extends DCLogic {
     try { A.logo = await this.rasterSvg('ds/spwm/assets/logos/spwm-logo.svg', 136); } catch (e) {}
     return A;
   }
-  buildPptx(A) {
+  buildPptx(A, shot) {
     const s = this.state, P = s.period, n = P.n;
     const catMap = {}; CATS.forEach((c) => { catMap[c.id] = c; });
     const NAVY = '002359', BLUE = '0A5EDC', B300 = 'B5CFF5', G200 = 'EAECF0', G300 = 'D0D5DD', G400 = '98A2B3', G500 = '667085', G600 = '475467', FONT = 'Hanken Grotesk';
@@ -518,9 +550,18 @@ class Component extends DCLogic {
       c1.addShape('ellipse', { x: xx - 0.08, y: cy - 0.08, w: 0.16, h: 0.16, fill: { color: cat.id === 'okonomi' ? 'FFFFFF' : cat.hex }, line: { color: NAVY, width: 1.5 } });
     });
 
-    // 2 · Tidslinje – samme bilde som på skjermen
+    const layRem = s.rem || 16, layTW = Math.max(240, s.tlW || 1000), layCol = layTW / n;
+    const layCardW = Math.min(layTW - 4, Math.min(15 * layRem, Math.max(11.5 * layRem, layCol * 0.96)));
+    const L = this.layout(s.events, P, layTW, layCardW, 3.25 * layRem, 0.375 * layRem, 0.375 * layRem);
+
+    // 2 · Hele siden, slik den ser ut når detaljene er skjult
+    if (shot && shot.data) {
+      const sl = pptx.addSlide(); sl.background = { color: 'F9FAFB' };
+      sl.addImage({ data: shot.data, x: shot.x, y: shot.y, w: shot.w, h: shot.h });
+      page++;
+    } else {
     const sl = pptx.addSlide(); sl.background = { color: 'FFFFFF' };
-    // «Lysbilde»: tidslinjen fyller hele 16:9-lysbildet (33,87 × 19,05 cm), akkurat som på skjermen
+    // «Pptx format»: tidslinjen fyller hele 16:9-lysbildet (33,87 × 19,05 cm), akkurat som på skjermen
     const full = s.tlSize === 'ppt', SX = full ? 0 : X0, SW = full ? 13.333 : W;
     if (!full) head(sl, 'Tidslinje', periodLabel, outsideTxt);
     let lx = X0 + W;
@@ -536,7 +577,6 @@ class Component extends DCLogic {
     const pt = (px) => Math.round(px * sc * 72 * 10) / 10;
     const cardHp = 3.25 * rem, gapVp = 0.375 * rem, padBp = 0.75 * rem, gapHp = 0.375 * rem;
     const cardWp = Math.min(TW - 4, Math.min(15 * rem, Math.max(11.5 * rem, colWp * 0.96)));
-    const L = this.layout(s.events, P, TW, cardWp, cardHp, gapHp, gapVp);
     const axisP = 4.5 * rem, boxP = s.tlSize === 'ppt' ? TW * SLIDE_RATIO : ({ middels: 20.5, hoy: 31.5, ekstra: 44 }[s.tlSize] || 20.5) * rem;
     const lanesP = Math.max(boxP - axisP, L.h + padBp * 2 + 2.25 * rem);
     const yTop = full ? 0 : 1.72, avail = full ? 7.5 : 6.84 - yTop, axisH = axisP * sc;
@@ -546,10 +586,10 @@ class Component extends DCLogic {
     const fk = Math.max(0.7, Math.min(1, kv * 1.1));
     const rH = lanesH + axisH, rY = yTop + (avail - rH) / 2, aY = rY + lanesH;
     const colW = SW / n, wide = colWp >= 6 * rem, narrow = colWp < 3.5 * rem;
-    // Årstider
+    // Én flate i hele feltet, samme hvite som på skjermen
+    sl.addShape('rect', { x: SX, y: rY, w: SW, h: lanesH, fill: { color: 'FCFCFD' }, line: { type: 'none' } });
     seasonSegs(P).forEach((g) => {
-      const S = SEASONS[g.si], sx = SX + g.start * colW, sw = g.n * colW;
-      sl.addShape('rect', { x: sx, y: rY, w: sw, h: lanesH, fill: { color: S.hex }, line: { type: 'none' } });
+      const S = SEASONS[g.si], sx = SX + g.start * colW;
       if (g.n * colWp >= 4.5 * rem) {
         const ph = 1.2 * rem * sc, pw = (2.1 + S.name.length * 0.6875 * 0.82) * rem * sc, px = sx + 0.5 * rem * sc, py = rY + 0.5 * rem * sc;
         sl.addShape('roundRect', { x: px, y: py, w: pw, h: ph, rectRadius: ph / 2, fill: { color: 'FFFFFF', transparency: 12 }, line: { type: 'none' } });
@@ -562,7 +602,7 @@ class Component extends DCLogic {
     for (let i = 0; i < n; i++) {
       const d = new Date(P.y, P.m + i, 1), m = d.getMonth(), xx = SX + i * colW;
       const yb = i > 0 && m === 0, qs = m % 3 === 0;
-      if (i > 0) sl.addShape('line', { x: xx, y: rY, w: 0, h: rH, line: { color: yb ? B300 : (qs ? G300 : 'F2F4F7'), width: 0.75 } });
+      if (i > 0) sl.addShape('line', { x: xx, y: rY, w: 0, h: rH, line: { color: yb ? B300 : 'F2F4F7', width: 0.75 } });
       const pad = (narrow ? 0.25 : 0.75) * rem * sc;
       const fsz = (narrow ? 0.8125 : (wide ? 1 : 0.9375)) * rem;
       t(sl, cap(wide ? MN[m] : MS[m]), { x: xx + pad, y: aY + axisH * 0.2, w: colW - pad, h: axisH * 0.32, fontSize: pt(fsz), bold: true, color: NAVY, valign: 'middle', wrap: false });
@@ -598,6 +638,7 @@ class Component extends DCLogic {
       t(sl, [{ text: clip(ev.title, tw, f1), options: { fontSize: f1, bold: true, color: NAVY, breakLine: true } }, { text: clip(meta, tw, f2), options: { fontSize: f2, color: G600 } }], { x: tx, y: y, w: tw, h: ch, valign: 'middle', paraSpaceAfter: 0, lineSpacingMultiple: 1.05, wrap: false });
     });
     if (full) page++; else footer(sl);
+    }
 
     // 3+ · Oversikt
     const rows = L.vis.slice().sort((a, b) => a.d - b.d);
@@ -738,22 +779,24 @@ class Component extends DCLogic {
         yw: yb ? '600' : '500',
         fs: narrow ? '0.8125rem' : (wide ? '1rem' : '0.9375rem'),
         pad: narrow ? '0.25rem' : '0.75rem',
-        border: i === 0 ? 'none' : (yb ? '1px solid var(--blue-300)' : (qs ? '1px solid var(--gray-300)' : '1px solid var(--gray-100)')),
+        border: i === 0 ? 'none' : (yb ? '1px solid var(--blue-300)' : '1px solid var(--gray-100)'),
         bg: 'transparent'
       });
     }
 
-    const cardH = 3.25 * rem, gapV = 0.375 * rem, padB = 0.75 * rem, gapH = 0.375 * rem;
-    const cardW = Math.min(W - 4, Math.min(15 * rem, Math.max(11.5 * rem, colW * 0.96)));
+    const cardScale = this.cardScale();
+    const cardH = 3.25 * rem * cardScale, gapV = 0.375 * rem, padB = 0.75 * rem, gapH = 0.375 * rem;
+    const cardW = Math.min(W - 4, Math.min(15 * rem, Math.max(11.5 * rem, colW * 0.96)) * cardScale);
     const L = this.layout(s.events, P, W, cardW, cardH, gapH, gapV);
     const dv = s.drag;
     const cards = L.vis.map((v) => {
       const ev = v.ev, cat = catMap[ev.cat] || CATS[0];
       const meta = [fmtShort(v.d), ev.amount !== '' ? fmtKr(ev.amount) : '', OWNER_LABEL[ev.owner] || ''].filter(Boolean).join(' · ');
       const moving = dv && dv.kind === 'move' && dv.id === ev.id;
+      const mark = useMark(ev.icon, ev.typeId, ev.title);
       return {
         left: v.x.toFixed(1), bottom: (padB + v.b).toFixed(1), w: cardW.toFixed(1), h: cardH.toFixed(1), z: s.justPlaced === ev.id ? '3' : '1',
-        title: ev.title, meta: meta, icon: ev.icon, color: cat.color,
+        title: ev.title, meta: meta, icon: mark ? 'sp-mark' : ev.icon, mark: mark, glyph: !mark, color: cat.color,
         aria: ev.title + ', ' + fmtLong(v.d) + (editable ? '. Trykk for å redigere' : ''),
         op: moving ? '0.35' : '1',
         anim: s.justPlaced === ev.id ? 'spSettle 260ms ease-out' : 'none',
@@ -767,15 +810,16 @@ class Component extends DCLogic {
       };
     });
 
-    let ghost = { show: false }, preview = { show: false };
+    let ghost = { show: false, mark: false, glyph: true, icon: 'calendar' }, preview = { show: false };
     if (dv) {
       const t = dv.kind === 'new' ? dv.type : s.events.find((x) => x.id === dv.id);
       if (t) {
         const cat = catMap[t.cat] || CATS[0];
         const over = dv.over;
+        const mark = useMark(t.icon, t.typeId || t.id, t.title);
         ghost = {
           show: true, left: dv.x.toFixed(1), top: dv.y.toFixed(1), w: cardW.toFixed(1), h: cardH.toFixed(1),
-          title: t.title, icon: t.icon, color: cat.color,
+          title: t.title, icon: mark ? 'sp-mark' : t.icon, mark: mark, glyph: !mark, color: cat.color,
           meta: dv.slot ? fmtLong(parseIso(dv.slot.date)) : (over === 'library' ? 'Slipp for å fjerne' : 'Slipp på tidslinjen'),
           metaColor: dv.slot ? 'var(--blue-main)' : (over === 'library' ? 'var(--error-700)' : 'var(--gray-600)')
         };
@@ -815,7 +859,7 @@ class Component extends DCLogic {
     const groups = CATS.filter((c) => c.id === s.libCat).map((c) => ({
       name: c.name, color: c.color,
       items: types.filter((t) => t.cat === c.id).map((t) => ({
-        title: t.title, icon: t.icon, color: c.color, soft: c.soft, custom: !!t.custom, padR: t.custom ? '2.375rem' : '0.875rem',
+        title: t.title, icon: useMark(t.icon, t.id, t.title) ? 'sp-mark' : t.icon, mark: useMark(t.icon, t.id, t.title), glyph: !useMark(t.icon, t.id, t.title), color: c.color, soft: c.soft, custom: !!t.custom, padR: t.custom ? '2.375rem' : '0.875rem',
         down: (e) => this.startNew(t, e),
         click: (e) => {
           if (e && e.detail === 0 && !s.present) {
@@ -829,8 +873,9 @@ class Component extends DCLogic {
 
     const edit = s.edit ? (() => {
       const ev = s.events.find((x) => x.id === s.edit.id) || {}; const cat = catMap[ev.cat] || CATS[0];
-      return Object.assign({}, s.edit, { catName: cat.name, color: cat.color, soft: cat.soft, icon: ev.icon || 'calendar', manual: typeof ev.lift === 'number', auto: typeof ev.lift !== 'number' });
-    })() : { title: '', date: '', amount: '', note: '', catName: '', color: '', soft: '', icon: 'calendar', manual: false, auto: true };
+      const mark = useMark(ev.icon, ev.typeId, ev.title);
+      return Object.assign({}, s.edit, { catName: cat.name, color: cat.color, soft: cat.soft, icon: mark ? 'sp-mark' : (ev.icon || 'calendar'), mark: mark, glyph: !mark, manual: typeof ev.lift === 'number', auto: typeof ev.lift !== 'number' });
+    })() : { title: '', date: '', amount: '', note: '', catName: '', color: '', soft: '', icon: 'calendar', mark: false, glyph: true, manual: false, auto: true };
     const owners = OWNERS.map((o) => Object.assign({ label: o[1], active: !!(s.edit && s.edit.owner === o[0]), pick: () => this.setState({ edit: Object.assign({}, this.state.edit, { owner: this.state.edit.owner === o[0] ? '' : o[0] }) }) }, (s.edit && s.edit.owner === o[0]) ? segOn : segOff));
 
     const nt = s.nt || { title: '', cat: 'moter', icon: 'calendar' };
@@ -842,7 +887,7 @@ class Component extends DCLogic {
     const PW = 1000, pColW = PW / n, pCardW = Math.min(170, Math.max(112, pColW * 0.95));
     const PL = this.layout(s.events, P, PW, pCardW, 40, 6, 6);
     const pMonths = months.map((mo, i) => ({ name: pColW >= 70 ? cap(MN[new Date(P.y, P.m + i, 1).getMonth()]) : mo.name, year: mo.year, yc: mo.yc, border: mo.border }));
-    const pCards = PL.vis.map((v) => ({ left: v.x.toFixed(1), bottom: (8 + v.b).toFixed(1), w: pCardW.toFixed(1), title: v.ev.title, icon: v.ev.icon, color: (catMap[v.ev.cat] || CATS[0]).color, meta: [fmtShort(v.d), v.ev.amount !== '' ? fmtKr(v.ev.amount) : ''].filter(Boolean).join(' · ') }));
+    const pCards = PL.vis.map((v) => { const mark = useMark(v.ev.icon, v.ev.typeId, v.ev.title); return { left: v.x.toFixed(1), bottom: (8 + v.b).toFixed(1), w: pCardW.toFixed(1), title: v.ev.title, icon: mark ? 'sp-mark' : v.ev.icon, mark: mark, glyph: !mark, color: (catMap[v.ev.cat] || CATS[0]).color, meta: [fmtShort(v.d), v.ev.amount !== '' ? fmtKr(v.ev.amount) : ''].filter(Boolean).join(' · ') }; });
     const pRows = PL.vis.slice().sort((a, b) => a.d - b.d).map((v) => ({ date: fmtLong(v.d), title: v.ev.title, cat: (catMap[v.ev.cat] || CATS[0]).name, owner: OWNER_LABEL[v.ev.owner] || '–', amount: v.ev.amount !== '' ? fmtKr(v.ev.amount) : '–', note: v.ev.note || '' }));
     const hiddenCount = PL.before + PL.after;
 
@@ -851,7 +896,7 @@ class Component extends DCLogic {
       yes: true, zoom: (rem / 16).toFixed(4),
       setRoot: this.setRoot, setFile: this.setFile, setLib: this.setLib, setScroll: this.setScroll, stop: this.stop,
       onKey: this.onKey, onClient: this.onClient, onCf: this.onCf, onCt: this.onCt, onFile: this.onFile,
-      editable: editable, present: s.present,
+      editable: editable, present: s.present, capClass: s.capturing ? ' sp-capture' : '', screenW: s.capturing ? '1600px' : '100%', screenH: s.capturing ? '900px' : '100vh',
       client: s.client, clientShown: s.client.trim() || 'Plan',
       quick: quick, customActive: P.custom, customOpen: s.customOpen, custom: P.custom ? segOn : segOff,
       cf: s.cf, ct: s.ct, toggleCustom: this.toggleCustom, applyCustom: this.applyCustom,
@@ -869,17 +914,18 @@ class Component extends DCLogic {
       todayShow: todayIn, todayX: todayX.toFixed(1), todayLabelX: Math.max(2, Math.min(todayX - 1.1 * rem, W - 3 * rem)).toFixed(1),
       stats: this.stats(L, catMap),
       tlBoxH: s.tlSize === 'ppt' ? (Math.min(W * SLIDE_RATIO, s.tlFit > 0 ? s.tlFit : W * SLIDE_RATIO) / rem).toFixed(4) + 'rem' : ({ middels: '20.5rem', hoy: '31.5rem', ekstra: '44rem' }[s.tlSize] || '20.5rem'),
-      toolsOpen: !!s.toolsOpen, toggleTools: () => this.toggleTools(), toolsTip: s.toolsOpen ? 'Skjul eksport og høydevalg' : 'Vis eksport og høydevalg', toolsIcon: s.toolsOpen ? 'chevrons-right' : 'dots-horizontal-rounded',
-      sizesOpen: !!s.sizesOpen, toggleSizes: () => this.toggleSizes(), sizesTip: s.sizesOpen ? 'Skjul høydevalg' : 'Vis høydevalg (høyde på tidslinjen)',
+      chromeOpen: !!s.chromeOpen, toggleChrome: this.toggleChrome, chromeTip: s.chromeOpen ? 'Skjul periode, eksport og bibliotek' : 'Vis periode, eksport og bibliotek', chromeIcon: s.chromeOpen ? 'hide' : 'show',
       statsOpen: !!s.statsOpen, toggleStats: () => this.toggleStats(), statsLabel: s.statsOpen ? 'Skjul nøkkeltall' : 'Vis nøkkeltall', statsIcon: s.statsOpen ? 'chevron-up' : 'chevron-down', statsBg: s.statsOpen ? 'var(--white)' : 'var(--gray-100)',
-      sizes: [['ppt', 'Lysbilde'], ['middels', 'Middels'], ['hoy', 'Høy'], ['ekstra', 'Ekstra høy']].map((z) => { const on = s.tlSize === z[0]; return { label: z[1], on: on ? 'true' : 'false', pick: () => this.setSize(z[0]), bg: on ? 'var(--white)' : 'transparent', fg: on ? 'var(--sp-navy)' : 'var(--gray-600)', fw: on ? '600' : '500', sh: on ? 'var(--shadow-xs)' : 'none' }; }),
-      seasons: seasonSegs(P).map((g) => { const S = SEASONS[g.si]; return { left: (g.start / n * 100).toFixed(4), w: (g.n / n * 100).toFixed(4), bg: S.tint, dot: S.dot, name: g.n / n * W >= 4.5 * rem ? S.name : '' }; }),
+      sizes: [['ppt', 'Pptx format'], ['middels', 'Liten'], ['hoy', 'Høy'], ['ekstra', 'Ekstra høy']].map((z) => { const on = s.tlSize === z[0]; return { label: z[1], on: on ? 'true' : 'false', pick: () => this.setSize(z[0]), bg: on ? 'var(--white)' : 'transparent', fg: on ? 'var(--sp-navy)' : 'var(--gray-600)', fw: on ? '600' : '500', sh: on ? 'var(--shadow-xs)' : 'none' }; }),
+      cardSizes: [['liten', 'Liten'], ['medium', 'Medium'], ['stor', 'Stor']].map((z) => { const on = (s.cardSize || 'liten') === z[0]; return { label: z[1], on: on ? 'true' : 'false', pick: () => this.setCardSize(z[0]), bg: on ? 'var(--white)' : 'transparent', fg: on ? 'var(--sp-navy)' : 'var(--gray-600)', fw: on ? '600' : '500', sh: on ? 'var(--shadow-xs)' : 'none' }; }),
+      cardIcon: (2 * cardScale).toFixed(4) + 'rem', cardIconFs: cardScale.toFixed(4) + 'rem', cardTitleFs: (0.9375 * cardScale).toFixed(4) + 'rem', cardMetaFs: (0.75 * cardScale).toFixed(4) + 'rem',
+      seasons: seasonSegs(P).map((g) => { const S = SEASONS[g.si]; return { left: (g.start / n * 100).toFixed(4), w: (g.n / n * 100).toFixed(4), bg: 'var(--gray-25)', dot: S.dot, name: g.n / n * W >= 4.5 * rem ? S.name : '' }; }),
       lanesH: Math.round(padB * 2 + L.h), cards: cards, setArea: this.setArea, resetLift: this.resetLift, exportPptx: this.exportPptx, exportIcs: this.exportIcs,
       preview: preview, ghost: ghost,
       empty: !hasEvents && !dv,
       emptyTitle: s.events.length ? 'Ingen hendelser i denne perioden' : 'Tidslinjen er tom',
       emptyText: editable ? (s.events.length ? 'Endre perioden for å se de andre hendelsene, eller dra inn en ny fra biblioteket.' : 'Dra en hendelse fra biblioteket nedenfor opp på tidslinjen. Den legger seg i riktig uke.') : 'Avslutt fullskjerm for å legge inn hendelser.',
-      libFull: editable && s.libOpen, libRail: editable && !s.libOpen, toggleLib: this.toggleLib,
+      libFull: editable && s.chromeOpen,
       groups: groups, libTabs: libTabs, openNew: this.openNew,
       libHint: libHint, libDropBorder: libOver ? 'var(--error-700)' : 'var(--error-border)', libDropBg: libOver ? 'var(--error-bg)' : 'rgba(255, 251, 250, 0.94)',
       libDropText: libOver ? 'Slipp for å fjerne' : 'Dra hit for å fjerne fra tidslinjen',
