@@ -923,7 +923,7 @@ class Component extends DCLogic {
       lanesH: Math.round(padB * 2 + L.h), cards: cards, setArea: this.setArea, resetLift: this.resetLift, exportPptx: this.exportPptx, exportIcs: this.exportIcs,
       preview: preview, ghost: ghost,
       empty: !hasEvents && !dv,
-      emptyTitle: s.events.length ? 'Ingen hendelser i denne perioden' : 'Tidslinjen er tom',
+      emptyTitle: s.events.length ? 'Ingen hendelser i denne perioden' : 'Tidslinjen er tom', emptyHint: s.events.length > 0,
       emptyText: editable ? (s.events.length ? 'Endre perioden for å se de andre hendelsene, eller dra inn en ny fra biblioteket.' : 'Dra en hendelse fra biblioteket nedenfor opp på tidslinjen. Den legger seg i riktig uke.') : 'Avslutt fullskjerm for å legge inn hendelser.',
       libFull: editable && s.chromeOpen,
       groups: groups, libTabs: libTabs, openNew: this.openNew,
